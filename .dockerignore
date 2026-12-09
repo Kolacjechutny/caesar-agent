@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/.next*
+web_server/api/.venv
+web_server/.logs*
+web_server/api/data*
+**/__pycache__
