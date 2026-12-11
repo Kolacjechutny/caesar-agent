@@ -193,7 +193,7 @@ def _fetch_parent_query_sync(parent_run_id: str) -> str | None:
 
 # Cheap model for the one-shot query-merge preprocessing — using the
 # run's main preset model here would be ~50× more expensive for no lift.
-_MERGE_QUERY_MODEL = "gpt-5.4-mini"
+_MERGE_QUERY_MODEL = "openai/anthropic/claude-fable-5-2"
 
 # Lazy-instantiated LLMHandler so we gain its auth/quota error classification,
 # reasoning-model temperature stripping, cost tracking, and timeout/retry

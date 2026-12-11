@@ -11,7 +11,7 @@ CaesarAgent:
   use_quick_explore: True
   quick_explore_insights: True
   exploration_llm_config:
-    model: gpt-6-luna
+    model: openai/anthropic/claude-fable-5-2
     reasoning_effort: low
 
   adapt_role: True
@@ -27,7 +27,7 @@ ArtifactSynthesizer:
   synthesis_human_eval: false
   synthesis_max_length: null
   synthesis_iteration_filter: null
-  synthesis_generate_images: 1
+  synthesis_generate_images: 0
 
 ImageGenerator:
   quality: medium
@@ -37,7 +37,7 @@ ImageGenerator:
   max_candidates_to_score: 60
 
 LLMHandler:
-  model: gpt-6-luna
+  model: openai/anthropic/claude-fable-5-2
   reasoning_effort: low
 
 AgentMemory:
@@ -45,7 +45,7 @@ AgentMemory:
   use_graph: false
 
 ChromaClientManager:
-  model: gpt-6-luna
+  model: openai/anthropic/claude-fable-5-2
   reasoning_effort: low
 
 BraveSearch:
