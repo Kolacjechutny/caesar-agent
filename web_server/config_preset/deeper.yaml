@@ -14,7 +14,7 @@ CaesarAgent:
   use_quick_explore: False
   quick_explore_insights: False
   exploration_llm_config:
-    model: openai/anthropic/claude-fable-5-2
+    model: openai/google/gemini-4-neon
     reasoning_effort: low
 
   adapt_role: True
