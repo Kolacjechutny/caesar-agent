@@ -282,9 +282,27 @@ class LLMHandler:
         except Exception as e:
             get_logger().warning(f"litellm.register_model failed; cost lookups fall back to the handler table: {e}")
 
+    @staticmethod
+    def normalize_model_name(model: str) -> str:
+        """Normalize whitespace around provider/model path segments.
+
+        Gateway model IDs are often written as ``openai/vendor/model``.
+        Whitespace inside a path segment is significant to LiteLLM and can
+        turn an otherwise valid gateway ID into an unknown model.
+        """
+        if not isinstance(model, str):
+            return model
+        return "/".join(part.strip() for part in model.strip().split("/") if part.strip())
+
+    @classmethod
+    def openai_compatible_model_name(cls, model: str) -> str:
+        """Convert a LiteLLM OpenAI-provider ID to the raw gateway model ID."""
+        model = cls.normalize_model_name(model)
+        return model[len("openai/"):] if model.startswith("openai/") else model
+
     def _get_litellm_model(self, model: str = None) -> str:
-        """Get litellm-formatted model string with provider prefix."""
-        model = model or self.model
+        """Get a normalized LiteLLM model string with provider prefix."""
+        model = self.normalize_model_name(model or self.model)
         if "/" in model:
             return model
         if self.provider == "openai":
@@ -292,8 +310,8 @@ class LLMHandler:
         return f"{self.provider}/{model}"
 
     def _get_base_model(self, model: str = None) -> str:
-        """Strip provider prefix to get base model name for lookups."""
-        model = model or self.model
+        """Strip the LiteLLM provider prefix for model metadata lookups."""
+        model = self.normalize_model_name(model or self.model)
         return model.split("/", 1)[-1] if "/" in model else model
 
     def _is_reasoning_model(self, model: str = None) -> bool:
@@ -317,6 +335,7 @@ class LLMHandler:
         and copying the rule instead is what let kb_client's model list drift out
         of sync with this one.
         """
+        model = cls.normalize_model_name(model)
         base = model.split("/", 1)[-1] if "/" in model else model
         return base in cls.REASONING_MODELS or base.startswith(("gpt-5", "gpt-6"))
 

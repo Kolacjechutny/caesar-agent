@@ -26,7 +26,7 @@ try:
     from llama_index.core.indices.prompt_helper import PromptHelper
     from llama_index.core.vector_stores import MetadataFilters, MetadataFilter, FilterOperator
     from llama_index.embeddings.openai import OpenAIEmbedding
-    from llama_index.llms.openai import OpenAI
+    from llama_index.llms.openai_like import OpenAILike
     from llama_index.vector_stores.chroma import ChromaVectorStore
     # Needed for OpenAIEmbeddingFunction. Guarded so importing this module
     # without OPENAI_API_KEY set doesn't crash before the CLI can emit its
@@ -281,16 +281,39 @@ class ChromaClientManager:
 
         self._create_collection()
 
-    def _setup_llamaindex(self):
-        """Setup LlamaIndex components with instance isolation"""
-        self.llm = OpenAI(
-            model=self.model,
-            temperature=self.temperature,
-            max_tokens=DEFAULT_CONFIG['LLMHandler']['max_completion_tokens'],
-            additional_kwargs={"reasoning_effort": self.reasoning_effort}
+    def _llamaindex_llm_kwargs(self):
+        """Build OpenAI-compatible LlamaIndex settings for the configured model.
+
+        Preset model IDs use LiteLLM's provider-qualified form, e.g.
+        ``openai/anthropic/claude-fable-5-2``. LlamaIndex talks directly to
+        the gateway, so it receives ``anthropic/claude-fable-5-2`` without
+        LiteLLM's outer ``openai/`` routing prefix. An explicit context window
+        bypasses LlamaIndex's built-in model registry for custom model IDs.
+        """
+        model = LLMHandler.openai_compatible_model_name(self.model)
+        handler = self.agent.llm_handler
+        # Match the endpoint used by LiteLLM. OPENAI_API_BASE is LiteLLM's
+        # legacy env name; OPENAI_BASE_URL is the OpenAI SDK's env name.
+        api_base = (os.getenv("OPENAI_API_BASE") or
+                    os.getenv("OPENAI_BASE_URL") or
+                    handler.base_url)
+        return {
+            "model": model,
+            "api_base": api_base,
+            "api_key": handler.api_key,
+            "context_window": getattr(self, "context_window", None) or 128000,
+            "is_chat_model": True,
+            "is_function_calling_model": False,
+            "temperature": self.temperature,
+            "max_tokens": DEFAULT_CONFIG['LLMHandler']['max_completion_tokens'],
+            "additional_kwargs": {"reasoning_effort": self.reasoning_effort}
                 if (self.reasoning_effort
                     and LLMHandler.is_reasoning_model(self.model)) else None,
-        )
+        }
+
+    def _setup_llamaindex(self):
+        """Setup LlamaIndex components with instance isolation."""
+        self.llm = OpenAILike(**self._llamaindex_llm_kwargs())
         self.embed_model = OpenAIEmbedding(model=self.embedding_model)
         self.logger.debug(
             f"LlamaIndex OpenAI config: model={self.model}, "

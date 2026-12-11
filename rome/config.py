@@ -251,7 +251,8 @@ DEFAULT_CONFIG = {
 
         # LlamaIndex configuration
         "embedding_model": "text-embedding-3-small",  # OpenAI embedding model
-        "model": "gpt-5-mini",  # OpenAI llm model (for query/reranking)
+        "model": "gpt-5-mini",  # OpenAI-compatible llm model (for query/reranking)
+        "context_window": 128000,  # Safe default for custom gateway models unknown to LlamaIndex
         "temperature": 0.1,  # OpenAI llm model (for query/reranking)
         "reasoning_effort": "low",  # Reasoning effort for reasoning models (None to disable)
 
