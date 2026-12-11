@@ -45,7 +45,7 @@ ChromaClientManager:
   reasoning_effort: low
 
 BraveSearch:
-  use_ddgs: True
+  use_ddgs: False
 
 Logger:
   include_caller_info: "rome"
